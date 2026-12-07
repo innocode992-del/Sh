@@ -1,11 +1,11 @@
 {
-  "id": "./index.html",
-  "name": "SHATRANGY — شطرنجي",
+  "id": "./",
+  "name": "شطرنجي",
   "short_name": "شطرنجي",
-  "description": "تجربة شطرنج راقية للعب ضد الكمبيوتر أو الأصدقاء.",
+  "description": "لعبة شطرنج شطرنجي — العب ضد الكمبيوتر أو الأصدقاء.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": [

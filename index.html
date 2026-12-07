@@ -6,10 +6,12 @@
 <title>شطرنجي – SHATRANGY</title>
 <link rel="manifest" href="manifest.json">
 
-<link rel="icon" href="icon-512.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icon-512.png" sizes="512x512" type="image/png">
 <meta name="theme-color" content="#10251e">
 <meta name="description" content="SHATRANGY — تجربة شطرنج أنيقة للعب ضد الكمبيوتر أو الأصدقاء، محليًا أو عبر الإنترنت.">
-<meta name="application-name" content="SHATRANGY">
+<meta name="application-name" content="شطرنجي">
+<meta name="apple-mobile-web-app-title" content="شطرنجي">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -404,6 +406,14 @@ input[type=range]{accent-color:var(--pr)}
   bottom:1px;
   pointer-events:none;
 }
+
+/* End-of-game celebration */
+.result-panel{text-align:center;padding:10px 4px 4px}
+.result-mark{width:76px;height:76px;margin:4px auto 14px;border-radius:24px;display:grid;place-items:center;font-size:38px;background:color-mix(in srgb,var(--gold) 18%,var(--sf));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--ln));box-shadow:0 10px 28px rgba(0,0,0,.12);animation:resultPop .45s cubic-bezier(.2,.9,.25,1.2)}
+.result-title{font-size:27px;font-weight:900;margin:0 0 8px;color:var(--tx)}
+.result-detail{color:var(--mut);line-height:1.8;margin:0 0 18px}
+@keyframes resultPop{from{transform:scale(.55) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.result-mark{animation:none}}
 </style>
 </head>
 <body>
@@ -411,15 +421,7 @@ input[type=range]{accent-color:var(--pr)}
  <button class="ic" id="mb" aria-label="فتح القائمة" title="القائمة">
   <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
  </button>
- <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="SHATRANGY">
-  <defs><linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d8b66b"/><stop offset="1" stop-color="#98743a"/></linearGradient><linearGradient id="brandGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#214b37"/><stop offset="1" stop-color="#0a1d16"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#brandGreen)" stroke="#d4b66f" stroke-width="1.4"/>
-  <rect x="7" y="7" width="50" height="50" rx="13" fill="none" stroke="#e8d39c" stroke-opacity=".22"/>
-  <path d="M19 18h7v7h6v-7h7v7h6v-7h7v15H19z" fill="url(#brandGold)"/>
-  <path d="M22 34h24l3 17H19z" fill="url(#brandGold)"/>
-  <path d="M16 51h32v4H16z" fill="#f4e3b7"/>
-  <path d="M25 38h14v8H25z" fill="#97743c" opacity=".55"/>
- </svg>
+ <img class="brand-mark" src="icon-192.png" alt="شعار شطرنجي" width="46" height="46">
  <div class="brand-copy"><strong>SHATRANGY</strong><small>شطرنجي · العب بذكاء</small></div>
  <button class="ic" id="tb" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.4 8.4 0 0 1 9.9 3.5 8.5 8.5 0 1 0 20.5 14.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -530,7 +532,7 @@ const ICONS={
  spark:'<path d="m12 2 2.2 6.1L20 10l-5.8 2.1L12 18l-2.2-5.9L4 10l5.8-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/>'
 };
 function icon(name,size=18){return `<span class="ui-icon" aria-hidden="true" style="font-size:${size}px"><svg viewBox="0 0 24 24">${ICONS[name]||ICONS.spark}</svg></span>`}
-const MENU=[['home','home','الرئيسية'],['cpu','cpu','العب ضد الكمبيوتر'],['online','users','العب مع صديق (أونلاين)'],['local','gamepad','لعب محلي'],['stats','chart','الإحصائيات وسجل المباريات'],['look','palette','تعديل الشكل'],['set','settings','الإعدادات (الأصوات، الوقت، المستوى)'],['help','book','المساعدة والقواعد'],['account','user','حسابي'],['theme','moon','الوضع الليلي/النهاري'],['install','download','تنزيل شطرنجي']];
+const MENU=[['home','home','الرئيسية'],['cpu','cpu','العب ضد الكمبيوتر'],['online','users','العب مع صديق (أونلاين)'],['local','gamepad','لعب محلي'],['stats','chart','الإحصائيات وسجل المباريات'],['look','palette','تعديل الشكل'],['set','settings','الإعدادات (الأصوات، الوقت، المستوى)'],['help','book','المساعدة والقواعد'],['account','user','حسابي'],['theme','moon','الوضع الليلي/النهاري'],['install','download','تثبيت شطرنجي على الموبايل']];
 $('#drawer').innerHTML=MENU.map(m=>`<button data-go="${m[0]}" id="m-${m[0]}"><span class="nav-icon">${icon(m[1],18)}</span><span>${m[2]}</span></button>`).join('');
 function show(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$('#drawer').classList.remove('on');if(v==='stats'||v==='home')stats();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;
@@ -607,9 +609,17 @@ function after(){
  else{if($('#gp').classList.contains('on'))gymRun();runCond()}
 }
 function end(msg,w){
- if(G.over)return;G.over=true;G.run=false;G.msg=msg;G.res=w==='d'?'1/2-1/2':w==='w'?'1-0':'0-1';beep(w==='d'?300:880,.5);render();toast(msg);
+ if(G.over)return;
+ G.over=true;G.run=false;G.msg=msg;G.res=w==='d'?'1/2-1/2':w==='w'?'1-0':'0-1';
+ beep(w==='d'?300:880,.5);render();toast(msg);
+ let record='d';
+ if(w!=='d')record=G.mode==='local'?(w==='w'?'فاز الأبيض':'فاز الأسود'):(w===G.me?'أنت الفائز':'الخصم فاز');
+ const headline=w==='d'?'تعادل!':G.mode==='local'?record:(w===G.me?'مبروك! لقد فزت':'انتهت المباراة');
+ const symbol=w==='d'?'🤝':(G.mode==='local'?'♟️':(w===G.me?'🏆':'♟️'));
+ const detail=w==='d'?'انتهت المباراة بالتعادل.':(G.mode==='local'?record:(w===G.me?'أداء رائع! حققت الفوز في هذه المباراة.':'حظ أوفر في المباراة القادمة.'))+'<br>'+escHTML(msg);
  if(G.mode!=='local'&&!G.rec){G.rec=true;const r=w==='d'?'d':(w===G.me?'w':'l');
-  const st=LS('sh_st',{w:0,l:0,d:0,games:[]});st[r]++;st.games.unshift({r,mode:G.mode,date:new Date().toLocaleDateString('ar-EG'),pgn:G.g.pgn()});st.games=st.games.slice(0,30);SV('sh_st',st)}
+  const st=LS('sh_st',{w:0,l:0,d:0,games:[]});st[r]++;st.games.unshift({r,mode:G.mode,date:new Date().toLocaleDateString('ar-EG'),pgn:G.g.pgn()});st.games=st.games.slice(0,30);SV('sh_st',st);stats();}
+ dlg(`<div class="result-panel"><div class="result-mark" aria-hidden="true">${symbol}</div><h2 class="result-title">${headline}</h2><p class="result-detail">${detail}</p></div>`,[['مباراة جديدة',()=>{G.mode==='online'?online():start(G.mode)},1],['الرئيسية',()=>show('home')],['إغلاق']]);
 }
 
 /* ---- الكمبيوتر ---- */
@@ -677,13 +687,18 @@ async function online(){
  listen();show('game');render();$('#stt').textContent='بانتظار الخصم… الرابط: '+link;
 }
 async function join(id){
- if(!await fb())return;
- const ref=firebase.database().ref('rooms/'+id),s=await ref.get().catch(()=>null);
- if(!s||!s.exists())return toast('الغرفة غير موجودة');
+ if(!/^[a-z0-9]{4,10}$/.test(String(id||''))){toast('رابط الدعوة غير صالح');show('home');return}
+ show('game');$('#stt').textContent='جارٍ الاتصال بغرفة الدعوة…';
+ if(!navigator.onLine){toast('اتصل بالإنترنت لفتح غرفة الدعوة');show('home');return}
+ if(!await fb()){show('home');return}
+ const ref=firebase.database().ref('rooms/'+id);
+ let s;try{s=await ref.get()}catch(e){toast('تعذّر فتح الغرفة: '+(e.code||'خطأ اتصال'));show('home');return}
+ if(!s||!s.exists()){toast('الغرفة غير موجودة أو انتهت صلاحيتها');show('home');return}
  const r=s.val();let me=r.w===G.uid?'w':r.b===G.uid?'b':null;
- if(!me){if(r.b)return toast('الغرفة ممتلئة');
-  const tx=await ref.child('b').transaction(v=>v?undefined:G.uid);if(!tx.committed)return toast('الغرفة ممتلئة');me='b'}
- reset('online');G.me=me;G.room=id;G.ref=ref;G.flip=me==='b';listen();show('game');
+ if(!me){if(r.b){toast('الغرفة ممتلئة؛ لا يمكن دخول لاعب ثالث');show('home');return}
+  let tx;try{tx=await ref.child('b').transaction(v=>v?undefined:G.uid)}catch(e){toast('تعذّر الانضمام للغرفة: '+(e.code||'خطأ اتصال'));show('home');return}
+  if(!tx.committed){toast('سبقك لاعب آخر ودخل الغرفة');show('home');return}me='b'}
+ reset('online');G.me=me;G.room=id;G.ref=ref;G.flip=me==='b';listen();show('game');render();
 }
 function listen(){
  G.ref.on('value',s=>{const r=s.val();if(!r)return;
@@ -723,18 +738,76 @@ $('#tc').onchange=e=>{S.tc=+e.target.value;save();toast('يسري على الم�
 $('#sn').onchange=e=>{S.snd=e.target.value;save()};
 $('#nmb').onclick=()=>{const v=$('#nm').value.trim().replace(/[<>&"']/g,'').slice(0,16);if(!v)return toast('اكتب اسماً غير فارغ');S.name=v;save();stats();gymVis();render();toast('تم الحفظ ✓')};
 
-/* ---- PWA ---- */
-let dp=null;const standalone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
-function instBtn(){const b=$('#m-install');if(b)b.style.display=standalone()?'none':''}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;instBtn()});
-addEventListener('appinstalled',()=>{dp=null;$('#m-install').style.display='none';toast('تم تثبيت شطرنجي ✓')});
-async function install(){
- $('#drawer').classList.remove('on');
- if(dp){dp.prompt();await dp.userChoice;dp=null;return}
- if(/iphone|ipad|ipod/i.test(navigator.userAgent))alert('على آيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".');
- else alert('افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية". إن لم يظهر الخيار فالمتصفح لا يدعم التثبيت المباشر.');
+/* ---- PWA install ---- */
+let deferredInstallPrompt = null;
+let swRegistration = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+function refreshInstallButton() {
+  const button = $('#m-install');
+  if (!button) return;
+  button.style.display = isStandalone() ? 'none' : '';
+  button.disabled = false;
+  button.setAttribute('aria-label', 'تثبيت شطرنجي على الجهاز');
 }
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  refreshInstallButton();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  refreshInstallButton();
+  toast('تم تثبيت شطرنجي على جهازك بنجاح ✓');
+});
+async function install() {
+  $('#drawer').classList.remove('on');
+  if (isStandalone()) {
+    toast('شطرنجي متثبت بالفعل على جهازك ✓');
+    refreshInstallButton();
+    return;
+  }
+  if (!window.isSecureContext && location.hostname !== 'localhost') {
+    alert('لازم تفتح شطرنجي من رابط HTTPS على Vercel علشان التثبيت يشتغل.');
+    return;
+  }
+  if (deferredInstallPrompt) {
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        toast('جاري تثبيت شطرنجي…');
+      } else {
+        toast('تم إلغاء التثبيت. تقدر تحاول تاني من القائمة.');
+      }
+    } catch (error) {
+      console.error('PWA install prompt failed:', error);
+      toast('التثبيت المباشر غير متاح حاليًا؛ استخدم قائمة المتصفح.');
+    }
+    return;
+  }
+  const ua = navigator.userAgent || '';
+  if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    alert('لتثبيت شطرنجي على iPhone أو iPad:\n1) افتح الصفحة في Safari.\n2) اضغط زر المشاركة.\n3) اختر "إضافة إلى الشاشة الرئيسية".\n4) تأكد أن الاسم هو "شطرنجي" ثم اضغط إضافة.');
+  } else if (/android/i.test(ua)) {
+    alert('لتثبيت شطرنجي على Android:\n1) افتح الموقع في Chrome أو Samsung Internet.\n2) اضغط قائمة المتصفح (⋮).\n3) اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".\n4) اضغط تثبيت، وسيظهر التطبيق باسم "شطرنجي".');
+  } else {
+    alert('افتح قائمة المتصفح واختر Install app أو تثبيت التطبيق. لو الاختيار مش ظاهر، افتح الموقع من Chrome أو Edge باستخدام رابط HTTPS.');
+  }
+}
+refreshInstallButton();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(registration => {
+        swRegistration = registration;
+        registration.update().catch(() => {});
+      })
+      .catch(error => console.error('Service worker registration failed:', error));
+  }, { once: true });
+}
+window.addEventListener('pageshow', refreshInstallButton);
 /* ---- حسابي + ساعدني في الجيم ---- */
 const HZ=['حازم','حزومه','hazem'];
 const isH=()=>HZ.includes((S.name||'').trim().replace(/\s+/g,' ').toLowerCase());
@@ -907,12 +980,13 @@ function runCond(){if(!G.cond||G.over||G.mode==='local'||G.g.turn()!==G.me||(G.m
 function pgnText(){const me=S.name||'Player',op=G.mode==='cpu'?'Stockfish':'Opponent',W=G.mode==='local'?'Player 1':G.me==='w'?me:op,B=G.mode==='local'?'Player 2':G.me==='b'?me:op,r=G.res||'*';
  return `[Event "SHATRANGY"]\n[Site "${location.host||'local'}"]\n[Date "${new Date().toISOString().slice(0,10).replace(/-/g,'.')}"]\n[White "${W}"]\n[Black "${B}"]\n[Result "${r}"]\n\n${G.g.pgn()} ${r}\n`}
 function pgnG(){if(!G.g.history().length)return toast('لا توجد نقلات بعد');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pgnText()],{type:'application/x-chess-pgn'}));a.download='shatrangy-'+Date.now()+'.pgn';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-async function shareG(){const u=G.room?location.origin+location.pathname+'?room='+G.room:null,t=u||pgnText();
- try{if(navigator.share)await navigator.share(u?{title:'شطرنجي',url:u}:{title:'شطرنجي',text:t});else{await navigator.clipboard.writeText(t);toast('تم نسخ '+(u?'رابط المباراة':'بيانات المباراة')+' ✓')}}catch(e){if(e&&e.name!=='AbortError')prompt('انسخ:',t)}}
+async function shareG(){let u=null;if(G.room){const invite=new URL(location.href);invite.search='';invite.hash='';invite.searchParams.set('room',G.room);u=invite.href}const t=u||pgnText();
+ try{if(navigator.share)await navigator.share(u?{title:'شطرنجي – انضم للمباراة',text:'افتح الرابط للدخول مباشرة إلى غرفة شطرنجي:',url:u}:{title:'شطرنجي',text:t});else{await navigator.clipboard.writeText(t);toast('تم نسخ '+(u?'رابط دخول الغرفة مباشرة':'بيانات المباراة')+' ✓')}}catch(e){if(e&&e.name!=='AbortError')prompt('انسخ الرابط:',t)}}
 function analyze(){if(isH()&&G.mode!=='online')$('#gb').click();else toast('مساعد التحليل متاح في اللعب المحلي وضد الكمبيوتر للحساب المفعّل فقط')}
 
 applySet();instBtn();stats();gymVis();render();
-const rm=new URLSearchParams(location.search).get('room');if(rm&&/^[a-z0-9]{4,10}$/.test(rm))join(rm);
+const inviteParams=new URLSearchParams(location.search);const rm=inviteParams.get('room');
+if(rm){show('game');$('#stt').textContent='جارٍ فتح غرفة الدعوة مباشرة…';join(rm)}
 </script>
 <input type="file" id="shThemeBackgroundUpload" accept="image/*" hidden>
 </body>

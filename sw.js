@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shatrangy-shell-v4';
-const RUNTIME_CACHE = 'shatrangy-runtime-v4';
+const CACHE_NAME = 'shatrangy-shell-v6';
+const RUNTIME_CACHE = 'shatrangy-runtime-v6';
 const APP_SHELL = [
   './',
   './index.html',
