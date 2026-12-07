@@ -699,8 +699,8 @@ async function fb(){
  catch(e){toast('تعذّر الاتصال بـ Firebase: فعّل Anonymous Auth وRealtime Database ('+(e.code||e.message)+')');return false}
 }
 async function online(){
- if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت');
- if(!await fb())return;
+ if(!navigator.onLine){toast('لا يوجد اتصال بالإنترنت');return false}
+ if(!await fb())return false;
  const rooms=firebase.database().ref('rooms');
  let id=null,roomRef=null,created=false;
  for(let attempt=0;attempt<30;attempt++){
@@ -708,15 +708,16 @@ async function online(){
   const ref=rooms.child(candidate);
   let tx;
   try{tx=await ref.transaction(current=>current===null?{w:G.uid,fen:new Chess().fen(),seq:0,t:firebase.database.ServerValue.TIMESTAMP,codeVersion:1}:undefined,false)}
-  catch(e){toast('تعذّر إنشاء الغرفة: '+(e.code||'خطأ اتصال'));return}
+  catch(e){toast('تعذّر إنشاء الغرفة: '+(e.code||e.message||'خطأ اتصال'));return false}
   if(tx.committed){id=candidate;roomRef=ref;created=true;break}
  }
- if(!created){toast('لم نتمكن من حجز رقم غرفة متاح. حاول مرة أخرى.');return}
+ if(!created){toast('لم نتمكن من حجز رقم غرفة متاح. حاول مرة أخرى.');return false}
  reset('online');G.me='w';G.room=id;G.ref=roomRef;
  const link=roomInviteUrl(id);
  show('game');listen();render();$('#stt').textContent='غرفتك جاهزة — كود الدخول: '+id;
  $('#roomCurrent').hidden=false;$('#roomCurrent').innerHTML='<b>كود غرفتك: <span dir="ltr" style="font-size:24px;letter-spacing:5px">'+id+'</span></b><p>أرسل الكود لصديقك أو شارك الرابط المباشر.</p>';
  try{await copyInviteText(link);toast('تم إنشاء الغرفة ونسخ رابط الدعوة ✓ الكود: '+id)}catch{prompt('كود الغرفة: '+id+'\nانسخ رابط الدعوة:',link)}
+ return true;
 }
 
 async function join(id){
@@ -1036,9 +1037,17 @@ async function shareRoomLink(){
   else{await copyInviteText(message);toast('تم نسخ كود الغرفة والرابط ✓')}
  }catch(e){if(e?.name!=='AbortError')prompt('انسخ الدعوة كاملة:',message)}
 }
-$('#roomCreate').onclick=online;
-$('#roomJoin').onclick=askRoomCode;
-$('#roomShare').onclick=shareRoomLink;
+// v9: delegated capture handlers for reliable mobile taps
+['roomCreate','roomJoin','roomShare'].forEach(id=>{const el=document.getElementById(id);if(el)el.type='button'});
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('#roomCreate,#roomJoin,#roomShare');if(!btn)return;
+ e.preventDefault();e.stopPropagation();
+ try{
+  if(btn.id==='roomCreate'){await online();}
+  else if(btn.id==='roomJoin'){const code=prompt('اكتب كود الغرفة المكوّن من 4 أرقام:');if(code===null)return;const clean=String(code).replace(/\D/g,'');if(!/^\d{4}$/.test(clean)){toast('اكتب كودًا صحيحًا من 4 أرقام');return;}await join(clean);}
+  else {if(!G.room||G.mode!=='online'){const ok=await online();if(!ok)return;}await shareRoomLink();}
+ }catch(err){console.error('SHATRANGY room action failed:',err);toast('حصل خطأ: '+(err?.message||'تعذّر تنفيذ الطلب'));}
+},true);
 
 function pgnText(){const me=S.name||'Player',op=G.mode==='cpu'?'Stockfish':'Opponent',W=G.mode==='local'?'Player 1':G.me==='w'?me:op,B=G.mode==='local'?'Player 2':G.me==='b'?me:op,r=G.res||'*';
  return `[Event "SHATRANGY"]\n[Site "${location.host||'local'}"]\n[Date "${new Date().toISOString().slice(0,10).replace(/-/g,'.')}"]\n[White "${W}"]\n[Black "${B}"]\n[Result "${r}"]\n\n${G.g.pgn()} ${r}\n`}
