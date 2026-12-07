@@ -502,6 +502,7 @@ input[type=range]{accent-color:var(--pr)}
 <div id="mm" class="ov"></div><div id="dlg" class="ov"></div>
 <div id="toast"></div>
 
+<input type="file" id="shThemeBackgroundUpload" accept="image/*" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1131,14 +1132,6 @@ async function runRoomAction(action){
    runRoomAction(action);
   });
  });
- // Fallback for browsers/extensions that retarget clicks to nested content.
- document.addEventListener('click',event=>{
-  const button=event.target&&event.target.closest?event.target.closest('#roomCreate,#roomJoin,#roomShare'):null;
-  if(!button)return;
-  if(event.defaultPrevented)return;
-  event.preventDefault();
-  runRoomAction(({roomCreate:'create',roomJoin:'join',roomShare:'share'})[button.id]);
- },true);
 })();
 
 function pgnText(){const me=S.name||'Player',op=G.mode==='cpu'?'Stockfish':'Opponent',W=G.mode==='local'?'Player 1':G.me==='w'?me:op,B=G.mode==='local'?'Player 2':G.me==='b'?me:op,r=G.res||'*';
@@ -1170,10 +1163,9 @@ window.addEventListener('unhandledrejection',event=>{
  toast('خطأ في الاتصال أو التنفيذ: '+(reason&&reason.message?reason.message:String(reason||'غير معروف')).slice(0,110));
 });
 
-applySet();instBtn();stats();gymVis();render();
+applySet();refreshInstallButton();stats();gymVis();render();
 const inviteParams=new URLSearchParams(location.search);const rm=inviteParams.get('room');
 if(rm){show('game');$('#stt').textContent='جارٍ فتح غرفة الدعوة مباشرة…';join(rm)}
 </script>
-<input type="file" id="shThemeBackgroundUpload" accept="image/*" hidden>
 </body>
 </html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shatrangy-shell-v9';
-const RUNTIME_CACHE = 'shatrangy-runtime-v9';
+const CACHE_NAME = 'shatrangy-shell-v10';
+const RUNTIME_CACHE = 'shatrangy-runtime-v10';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

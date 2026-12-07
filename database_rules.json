@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.exists() && ((!data.exists() && newData.child('w').val() === auth.uid && !newData.child('b').exists()) || data.child('w').val() === auth.uid || data.child('b').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['w','fen','seq']) && (!data.child('b').exists() || newData.child('b').exists())",
+        "w": {
+          ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === auth.uid"
+        },
+        "b": {
+          ".write": "auth != null && !data.exists() && data.parent().child('w').exists() && newData.val() === auth.uid",
+          ".validate": "data.exists() ? newData.val() === data.val() : (newData.val() === auth.uid && newData.val() !== newData.parent().child('w').val())"
+        },
+        "seq": {
+          ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 0 : (newData.val() === data.val() || (newData.val() === data.val() + 1 && ((data.parent().child('fen').val().contains(' w ') && data.parent().child('w').val() === auth.uid) || (data.parent().child('fen').val().contains(' b ') && data.parent().child('b').val() === auth.uid)))))"
+        },
+        "fen": {
+          ".validate": "newData.isString() && newData.val().length < 100 && (!data.exists() || newData.val() === data.val() || newData.parent().child('seq').val() === data.parent().child('seq').val() + 1)"
+        },
+        "res": {
+          ".validate": "newData.val() === data.val() || newData.val() === 'd' || (newData.val() === 'w' && data.parent().child('w').val() === auth.uid) || (newData.val() === 'b' && data.parent().child('b').val() === auth.uid)"
+        },
+        "t": {
+          ".validate": true
+        },
+        "codeVersion": {
+          ".validate": true
+        },
+        "lm": {
+          ".validate": true
+        },
+        "draw": {
+          ".validate": true
+        },
+        "drj": {
+          ".validate": true
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
