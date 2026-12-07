@@ -414,6 +414,16 @@ input[type=range]{accent-color:var(--pr)}
 .result-detail{color:var(--mut);line-height:1.8;margin:0 0 18px}
 @keyframes resultPop{from{transform:scale(.55) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.result-mark{animation:none}}
+
+/* v8: compact, mobile-first online room actions */
+.room-actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px;margin:18px auto}
+.room-action{width:100%;min-height:68px;display:flex;align-items:center;gap:14px;text-align:right;padding:13px 16px;border:1px solid color-mix(in srgb,var(--gold) 34%,var(--ln));border-radius:18px;background:linear-gradient(135deg,var(--sf),color-mix(in srgb,var(--gold) 9%,var(--bg)));box-shadow:0 5px 16px rgba(0,0,0,.08);font-weight:800}
+.room-action:active{transform:translateY(1px)}
+.room-action .ra-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--gold) 20%,var(--sf));color:var(--pr);font-size:22px}
+.room-action .ra-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.room-action small{font-weight:500;color:var(--mu);font-size:12px;line-height:1.4}
+.room-code-input{width:100%;font-size:24px!important;letter-spacing:8px;text-align:center;direction:ltr}
+@media(max-width:480px){.room-actions{gap:10px;margin:14px auto}.room-action{min-height:64px;padding:11px 13px}}
 </style>
 </head>
 <body>
@@ -449,6 +459,16 @@ input[type=range]{accent-color:var(--pr)}
  <div class="card"><div class="st" id="hs"></div></div>
  <div class="home-section-title"><h2>آخر المباريات</h2></div>
  <div id="hl"></div>
+</section>
+<section class="v" id="v-online">
+ <h2>اللعب مع صديق</h2>
+ <p>أنشئ غرفة جديدة وشارك رقمها أو رابطها، أو أدخل رقم غرفة أرسله لك صديقك.</p>
+ <div class="room-actions">
+  <button class="room-action" id="roomCreate"><span class="ra-icon">＋</span><span class="ra-copy">إنشاء غرفة جديدة<small>افتح غرفة خاصة واحصل على كود من 4 أرقام</small></span></button>
+  <button class="room-action" id="roomJoin"><span class="ra-icon">⌕</span><span class="ra-copy">دخول إلى غرفة<small>اكتب كود الغرفة الذي أرسله لك صديقك</small></span></button>
+  <button class="room-action" id="roomShare"><span class="ra-icon">↗</span><span class="ra-copy">أخذ رابط إلى غرفة<small>انسخ رابط الدعوة المباشر للغرفة التي أنشأتها</small></span></button>
+ </div>
+ <div class="card" id="roomCurrent" hidden></div>
 </section>
 <section class="v" id="v-game"><div class="gw">
  <div class="game-side">
@@ -536,8 +556,10 @@ const MENU=[['home','home','الرئيسية'],['cpu','cpu','العب ضد ال�
 $('#drawer').innerHTML=MENU.map(m=>`<button data-go="${m[0]}" id="m-${m[0]}"><span class="nav-icon">${icon(m[1],18)}</span><span>${m[2]}</span></button>`).join('');
 function show(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$('#drawer').classList.remove('on');if(v==='stats'||v==='home')stats();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;
- if(k==='cpu'||k==='local')start(k);else if(k==='online')online();else if(k==='account')acc();else if(k==='theme')theme();else if(k==='install')install();else show(k)});
-$('#mb').onclick=()=>$('#drawer').classList.toggle('on');
+ if(k==='cpu'||k==='local')start(k);else if(k==='online')show('online');else if(k==='account')acc();else if(k==='theme')theme();else if(k==='install')install();else show(k)});
+$('#mb').onclick=()=>{const open=$('#drawer').classList.toggle('on');$('#mb').setAttribute('aria-expanded',String(open))};
+$('#drawer').addEventListener('click',e=>{if(e.target.closest('[data-go]'))$('#mb').setAttribute('aria-expanded','false')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#drawer').classList.remove('on');$('#mb').setAttribute('aria-expanded','false')}});
 function theme(){const t=document.documentElement.dataset.t==='dark'?'light':'dark';document.documentElement.dataset.t=t;SV('sh_theme',t);$('#drawer').classList.remove('on')}
 document.documentElement.dataset.t=LS('sh_theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 $('#tb').onclick=theme;
@@ -679,13 +701,24 @@ async function fb(){
 async function online(){
  if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت');
  if(!await fb())return;
- const id=Math.random().toString(36).slice(2,8);
- reset('online');G.me='w';G.room=id;G.ref=firebase.database().ref('rooms/'+id);
- try{await G.ref.set({w:G.uid,fen:G.g.fen(),seq:0,t:Date.now()})}catch(e){return toast('رفض Firebase الكتابة: راجع قواعد الأمان')}
- const link=location.origin+location.pathname+'?room='+id;
- try{await navigator.clipboard.writeText(link);toast('تم نسخ رابط الدعوة ✓')}catch{prompt('انسخ رابط الدعوة:',link)}
- listen();show('game');render();$('#stt').textContent='بانتظار الخصم… الرابط: '+link;
+ const rooms=firebase.database().ref('rooms');
+ let id=null,roomRef=null,created=false;
+ for(let attempt=0;attempt<30;attempt++){
+  const candidate=String(1000+Math.floor(Math.random()*9000));
+  const ref=rooms.child(candidate);
+  let tx;
+  try{tx=await ref.transaction(current=>current===null?{w:G.uid,fen:new Chess().fen(),seq:0,t:firebase.database.ServerValue.TIMESTAMP,codeVersion:1}:undefined,false)}
+  catch(e){toast('تعذّر إنشاء الغرفة: '+(e.code||'خطأ اتصال'));return}
+  if(tx.committed){id=candidate;roomRef=ref;created=true;break}
+ }
+ if(!created){toast('لم نتمكن من حجز رقم غرفة متاح. حاول مرة أخرى.');return}
+ reset('online');G.me='w';G.room=id;G.ref=roomRef;
+ const link=roomInviteUrl(id);
+ show('game');listen();render();$('#stt').textContent='غرفتك جاهزة — كود الدخول: '+id;
+ $('#roomCurrent').hidden=false;$('#roomCurrent').innerHTML='<b>كود غرفتك: <span dir="ltr" style="font-size:24px;letter-spacing:5px">'+id+'</span></b><p>أرسل الكود لصديقك أو شارك الرابط المباشر.</p>';
+ try{await copyInviteText(link);toast('تم إنشاء الغرفة ونسخ رابط الدعوة ✓ الكود: '+id)}catch{prompt('كود الغرفة: '+id+'\nانسخ رابط الدعوة:',link)}
 }
+
 async function join(id){
  if(!/^[a-z0-9]{4,10}$/.test(String(id||''))){toast('رابط الدعوة غير صالح');show('home');return}
  show('game');$('#stt').textContent='جارٍ الاتصال بغرفة الدعوة…';
@@ -811,7 +844,7 @@ window.addEventListener('pageshow', refreshInstallButton);
 /* ---- حسابي + ساعدني في الجيم ---- */
 const HZ=['حازم','حزومه','hazem'];
 const isH=()=>HZ.includes((S.name||'').trim().replace(/\s+/g,' ').toLowerCase());
-function gymVis(){const ok=isH()&&G.mode!=='online';$('#gb').style.display=ok?'inline-flex':'none';if(!ok){$('#gp').classList.remove('on');if(G.hint){G.hint=null}}}
+function gymVis(){const ok=isH()&&(G.mode==='online'||G.mode==='cpu'||G.mode==='local');$('#gb').style.display=ok?'inline-flex':'none';if(!ok){$('#gp').classList.remove('on');if(G.hint){G.hint=null}}}
 $('#gb').onclick=()=>{const p=$('#gp');p.classList.toggle('on');if(p.classList.contains('on'))gymRun();else{G.hint=null;render()}};
 function acc(){$('#drawer').classList.remove('on');$('#an').value=S.name||'';$('#am').classList.add('on');setTimeout(()=>$('#an').focus(),50)}
 $('#ax').onclick=()=>$('#am').classList.remove('on');
@@ -820,8 +853,8 @@ $('#asv').onclick=()=>{const v=$('#an').value.trim().replace(/[<>&"']/g,'').slic
 $('#gr').onclick=gymRun;
 $('#gs').onclick=()=>{if(G.gh&&G.gh.fen===G.g.fen()){G.hint=G.gh;render()}else toast('حدّث التحليل أولاً')};
 function gymRun(){
- if(G.over||G.mode==='online'||!isH())return;
- const el=$('#gx');G.hint=null;G.gh=null;
+ if(G.over||!isH())return;
+ const el=$('#gx');G.hint=null;G.gh=null;if(G.mode==='online')el.textContent='تحليل Stockfish محلي لهذا الوضع الحالي؛ المساعدة ظاهرة لك فقط ولا تغيّر نقلات الخصم أو حالة الغرفة.';
  if(G.busy){el.textContent='الكمبيوتر يفكر… سيتحدّث التحليل بعد نقلته.';return}
  initSF();
  if(!sf||sfOK===false){el.textContent='Stockfish غير متاح حالياً، والتحليل يحتاج المحرك.';return}
@@ -960,7 +993,7 @@ function dlg(h,bt){const d=$('#dlg');d.innerHTML=`<div class="bx">${h}<div class
  d.onclick=e=>{const b=e.target.closest('[data-d]');if(b){d.classList.remove('on');const f=bt[b.dataset.d][1];f&&f()}else if(e.target===d)d.classList.remove('on')}}
 let MI=[];
 function menu(){
- MI=[['new','مباراة جديدة',newG],['next','المباراة التالية',nextG],['clock','نقلات شرطية',condDlg],['handshake','عرض التعادل',offerDraw],['flag','الاستسلام',()=>$('#bs').click()],['rotate','قلب الرقعة',()=>$('#bf').click()],['share','مشاركة المباراة',shareG],['file','تصدير PGN',pgnG],['search','تحليل المباراة',analyze],['settings','الإعدادات',()=>show('set')],['palette','تعديل الشكل',()=>show('look')]];
+ MI=[['new','مباراة جديدة',newG],['next','المباراة التالية',nextG],['clock','نقلات شرطية',condDlg],['handshake','عرض التعادل',offerDraw],['flag','الاستسلام',()=>$('#bs').click()],['rotate','قلب الرقعة',()=>$('#bf').click()],['share',G.mode==='online'?'نسخ / مشاركة رابط دعوة الغرفة':'مشاركة المباراة',shareG],['file','تصدير PGN',pgnG],['search','تحليل المباراة',analyze],['settings','الإعدادات',()=>show('set')],['palette','تعديل الشكل',()=>show('look')]];
  if(G.mode==='local')MI.splice(5,0,['undo','تراجع عن النقلة',()=>$('#bu').click()]);
  const m=$('#mm');m.innerHTML=`<div class="bx"><div class="mh"><b>خيارات المباراة</b></div>${MI.map((x,i)=>`<button class="mi" data-m="${i}"><span>${icon(x[0],18)}</span>${x[1]}</button>`).join('')}</div>`;m.classList.add('on')}
 $('#mm').onclick=e=>{const b=e.target.closest('[data-m]');if(b||e.target.id==='mm'){$('#mm').classList.remove('on');if(b)MI[b.dataset.m][2]()}};
@@ -977,12 +1010,54 @@ function condDlg(){if(G.over||G.mode==='local')return toast(G.over?'المبار
  [['تفعيل',()=>{const v=($('#cm').value||'').trim().toLowerCase();if(!/^[a-h][1-8][a-h][1-8]$/.test(v))return toast('صيغة غير صحيحة');G.cond={from:v.slice(0,2),to:v.slice(2)};toast('تم ✓ تُنفَّذ عند دورك إن كانت قانونية')},1],['إلغاء الشرطية',()=>{G.cond=null;toast('أُلغيت')}],['إغلاق']])}
 function runCond(){if(!G.cond||G.over||G.mode==='local'||G.g.turn()!==G.me||(G.mode==='online'&&!G.opp))return;const c=G.cond;G.cond=null;
  if(G.g.moves({verbose:true}).some(m=>m.from===c.from&&m.to===c.to))setTimeout(()=>{if(!G.over&&G.g.turn()===G.me)move(c.from,c.to)},350);else toast('النقلة الشرطية لم تعد قانونية فأُلغيت')}
+function roomInviteUrl(roomId){
+ const invite=new URL(location.href);
+ invite.search='';
+ invite.hash='';
+ invite.searchParams.set('room',String(roomId));
+ return invite.href;
+}
+async function copyInviteText(text){
+ if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}
+ prompt('انسخ الرابط التالي وافتحه عند صديقك:',text);
+ return false;
+}
+function askRoomCode(){
+ dlg('<b>دخول إلى غرفة</b><p>اكتب كود الغرفة المكوّن من 4 أرقام.</p><input id="roomCodeField" class="room-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="0000">',[
+  ['دخول',()=>{const code=($('#roomCodeField').value||'').replace(/\D/g,'');if(!/^\d{4}$/.test(code))return toast('اكتب كودًا صحيحًا من 4 أرقام');join(code)},1],['إلغاء']
+ ]);
+ setTimeout(()=>$('#roomCodeField')?.focus(),80);
+}
+async function shareRoomLink(){
+ if(!G.room||G.mode!=='online'){await online();return}
+ const url=roomInviteUrl(G.room),message='دعوة للعب شطرنج على شطرنجي\nكود الغرفة: '+G.room+'\nافتح الرابط للدخول مباشرة: '+url;
+ try{
+  if(navigator.share)await navigator.share({title:'دعوة شطرنجي',text:message});
+  else{await copyInviteText(message);toast('تم نسخ كود الغرفة والرابط ✓')}
+ }catch(e){if(e?.name!=='AbortError')prompt('انسخ الدعوة كاملة:',message)}
+}
+$('#roomCreate').onclick=online;
+$('#roomJoin').onclick=askRoomCode;
+$('#roomShare').onclick=shareRoomLink;
+
 function pgnText(){const me=S.name||'Player',op=G.mode==='cpu'?'Stockfish':'Opponent',W=G.mode==='local'?'Player 1':G.me==='w'?me:op,B=G.mode==='local'?'Player 2':G.me==='b'?me:op,r=G.res||'*';
  return `[Event "SHATRANGY"]\n[Site "${location.host||'local'}"]\n[Date "${new Date().toISOString().slice(0,10).replace(/-/g,'.')}"]\n[White "${W}"]\n[Black "${B}"]\n[Result "${r}"]\n\n${G.g.pgn()} ${r}\n`}
 function pgnG(){if(!G.g.history().length)return toast('لا توجد نقلات بعد');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pgnText()],{type:'application/x-chess-pgn'}));a.download='shatrangy-'+Date.now()+'.pgn';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
-async function shareG(){let u=null;if(G.room){const invite=new URL(location.href);invite.search='';invite.hash='';invite.searchParams.set('room',G.room);u=invite.href}const t=u||pgnText();
- try{if(navigator.share)await navigator.share(u?{title:'شطرنجي – انضم للمباراة',text:'افتح الرابط للدخول مباشرة إلى غرفة شطرنجي:',url:u}:{title:'شطرنجي',text:t});else{await navigator.clipboard.writeText(t);toast('تم نسخ '+(u?'رابط دخول الغرفة مباشرة':'بيانات المباراة')+' ✓')}}catch(e){if(e&&e.name!=='AbortError')prompt('انسخ الرابط:',t)}}
-function analyze(){if(isH()&&G.mode!=='online')$('#gb').click();else toast('مساعد التحليل متاح في اللعب المحلي وضد الكمبيوتر للحساب المفعّل فقط')}
+async function shareG(){
+ if(G.room){
+  const inviteUrl=roomInviteUrl(G.room);
+  const message='دعوة للعب شطرنج على شطرنجي! افتح الرابط التالي للدخول مباشرة إلى نفس الغرفة:\n'+inviteUrl;
+  try{
+   if(navigator.share){await navigator.share({title:'دعوة شطرنجي – دخول الغرفة',text:message});}
+   else{await copyInviteText(inviteUrl);toast('تم نسخ رابط دخول الغرفة مباشرة ✓');}
+  }catch(e){if(e&&e.name!=='AbortError')prompt('انسخ رسالة الدعوة كاملة وأرسلها لصديقك:',message)}
+  return;
+ }
+ const text=pgnText();
+ try{if(navigator.share)await navigator.share({title:'شطرنجي – المباراة',text});else{await copyInviteText(text);toast('تم نسخ بيانات المباراة ✓')}}
+ catch(e){if(e&&e.name!=='AbortError')prompt('انسخ بيانات المباراة:',text)}
+}
+function analyze(){if(isH())$('#gb').click();else toast('مساعد التحليل متاح للاسم المفعّل فقط')}
 
 applySet();instBtn();stats();gymVis();render();
 const inviteParams=new URLSearchParams(location.search);const rm=inviteParams.get('room');
